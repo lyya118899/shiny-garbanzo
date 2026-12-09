@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Unity3D Bundle Helper — ផ្ទុកឯកសារទៅ GitHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Noto Sans Khmer', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* Subtle glass/elevated card surfaces tailored for iPhone OLED dark mode */
+    .surface-card {
+      background: linear-gradient(180deg, rgba(24, 33, 52, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+    .touch-btn {
+      min-height: 48px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d16] text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+  <!-- Main Responsive Container -->
+  <div class="mx-auto w-full max-w-xl px-4 pb-12 pt-5 sm:px-6">
+
+    <!-- Header -->
+    <header class="mb-5 rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-950/60 via-slate-900 to-slate-950 p-4 shadow-lg">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          មិនត្រូវការ Token ឬ Username
+        </span>
+        <span id="repoBadge" class="mono max-w-[190px] truncate rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300">
+          កំពុងពិនិត្យ Repo...
+        </span>
+      </div>
+
+      <h1 class="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+        Unity3D Bundle Helper
+      </h1>
+      <p class="mt-1 text-sm leading-relaxed text-slate-300">
+        ឧបករណ៍ងាយស្រួលសម្រាប់ <span class="font-semibold text-blue-300">iPhone Safari</span>៖ ពិនិត្យឯកសារ <span class="mono text-xs">.unity3d</span> / <span class="mono text-xs">.zip</span> ក្នុងម៉ាស៊ីន រួចបើកទំព័រ Upload ទៅ <span class="font-medium text-white">temp_in</span> លើ GitHub ដោយផ្ទាល់។
+      </p>
+    </header>
+
+    <!-- Primary GitHub Direct Navigation Actions (No Token Required) -->
+    <section aria-label="ប៊ូតុងភ្ជាប់ GitHub ដោយផ្ទាល់" class="surface-card mb-5 rounded-2xl p-4">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">១. ផ្លូវកាត់ទៅ GitHub (គ្មាន Token)</h2>
+        <span id="branchLabel" class="mono text-xs text-slate-400">branch: main</span>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <!-- Prominent Primary Button: Upload to temp_in -->
+        <button
+          id="btnOpenUpload"
+          type="button"
+          class="touch-btn flex w-full items-center justify-between rounded-xl bg-blue-600 px-4 py-3.5 text-left font-semibold text-white shadow-md shadow-blue-950/70 hover:bg-blue-500"
+        >
+          <span class="flex items-center gap-3">
+            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>
+              <span class="block text-base leading-snug">ផ្ទុកឯកសារទៅ GitHub (temp_in)</span>
+              <span id="uploadUrlPreview" class="mono block max-w-[250px] truncate text-xs font-normal text-blue-100/90 sm:max-w-[360px]">
+                https://github.com
+              </span>
+            </span>
+          </span>
+          <svg class="h-5 w-5 shrink-0 text-blue-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </button>
+
+        <!-- Secondary Row: Output Folder (temp_out) & Actions Tab -->
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            id="btnOpenOutput"
+            type="button"
+            class="touch-btn flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-3 text-left text-sm font-medium text-slate-100 hover:border-slate-500 hover:bg-slate-800"
+          >
+            <span class="flex items-center gap-2.5 truncate">
+              <svg class="h-5 w-5 shrink-0 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              </svg>
+              <span class="truncate">ថតលទ្ធផល (temp_out)</span>
+            </span>
+            <svg class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button
+            id="btnOpenActions"
+            type="button"
+            class="touch-btn flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-3 text-left text-sm font-medium text-slate-100 hover:border-slate-500 hover:bg-slate-800"
+          >
+            <span class="flex items-center gap-2.5 truncate">
+              <svg class="h-5 w-5 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span class="truncate">ផ្ទាំង Actions (រត់ស្វ័យប្រវត្តិ)</span>
+            </span>
+            <svg class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p id="autoDetectHint" class="mt-3 text-xs leading-relaxed text-slate-400">
+        ប្រសិនបើបើកលើ GitHub Pages (<span class="mono">*.github.io</span>) កម្មវិធីនឹងស្វែងរក Owner និង Repo ស្វ័យប្រវត្តិ។ បើបើកក្រៅ GitHub Pages វានឹងបើកទៅ <span class="mono">https://github.com</span>។
+      </p>
+    </section>
+
+    <!-- Local File Inspector & SHA-256 -->
+    <section aria-label="ពិនិត្យឯកសារក្នុងម៉ាស៊ីន" class="surface-card mb-5 rounded-2xl p-4">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">២. ពិនិត្យឯកសារក្នុងម៉ាស៊ីន</h2>
+        <button
+          id="btnClearFile"
+          type="button"
+          class="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+        >
+          សម្អាត
+        </button>
+      </div>
+
+      <label
+        for="bundleInput"
+        class="touch-btn flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-900/70 px-4 py-6 text-center hover:border-blue-500/70 hover:bg-slate-900"
+      >
+        <svg class="mb-2 h-8 w-8 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span class="text-sm font-semibold text-white">ជ្រើសរើសឯកសារ .unity3d ឬ .zip</span>
+        <span class="mt-1 text-xs text-slate-400">ចុចដើម្បីជ្រើសពី iPhone Files • ដំណើរការក្នុង Browser ផ្ទាល់</span>
+        <input
+          id="bundleInput"
+          type="file"
+          accept=".unity3d,.zip,application/zip,application/octet-stream"
+          class="hidden"
+        />
+      </label>
+
+      <!-- File Metadata Card -->
+      <div id="fileInfoBox" class="mt-3.5 hidden rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 text-xs">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800/90 pb-2.5">
+          <div class="min-w-0">
+            <div class="text-[11px] text-slate-400">ឈ្មោះឯកសារ</div>
+            <div id="metaName" class="mono mt-0.5 break-all text-sm font-semibold text-white">—</div>
+          </div>
+          <span id="metaHeaderBadge" class="shrink-0 rounded-md border border-blue-500/30 bg-blue-500/15 px-2 py-1 text-[11px] font-semibold text-blue-300">
+            UNKNOWN
+          </span>
+        </div>
+
+        <div class="mt-2.5 grid grid-cols-2 gap-2.5">
+          <div class="rounded-lg bg-slate-900/90 p-2.5">
+            <div class="text-[11px] text-slate-400">ទំហំឯកសារ</div>
+            <div id="metaSize" class="mono mt-0.5 text-xs font-medium text-slate-100">—</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 p-2.5">
+            <div class="text-[11px] text-slate-400">ប្រភេទ Header</div>
+            <div id="metaHeaderDetail" class="mono mt-0.5 truncate text-xs font-medium text-slate-100">—</div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 rounded-lg bg-slate-900/90 p-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">SHA-256 Checksum</span>
+            <button
+              id="btnCopySha"
+              type="button"
+              class="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-blue-300 hover:bg-slate-700"
+            >
+              ចម្លង
+            </button>
+          </div>
+          <div id="metaSha256" class="mono mt-1 break-all text-[11px] leading-relaxed text-emerald-300/95">
+            កំពុងគណនា...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conversion Settings Preview & Local ZIP Packager -->
+    <section aria-label="ការកំណត់ Convert និងវេចខ្ចប់ ZIP" class="surface-card rounded-2xl p-4">
+      <h2 class="mb-3 text-base font-semibold text-white">៣. ការកំណត់ Convert និង Export ZIP</h2>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <!-- Target Platform -->
+        <div>
+          <label for="targetPlatform" class="mb-1.5 block text-xs font-medium text-slate-300">
+            Target Platform (គោលដៅ)
+          </label>
+          <select
+            id="targetPlatform"
+            class="touch-btn w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
+          >
+            <option value="iOS" selected>iOS (Apple Metal / ASTC)</option>
+          </select>
+        </div>
+
+        <!-- ASTC Block Size -->
+        <div>
+          <label for="astcBlockSize" class="mb-1.5 block text-xs font-medium text-slate-300">
+            ASTC Block Size (ទំហំប្លុក)
+          </label>
+          <select
+            id="astcBlockSize"
+            class="touch-btn w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
+          >
+            <option value="6x6" selected>6x6 (គុណភាពច្បាស់ល្អ)</option>
+            <option value="8x8">8x8 (ទំហំតូចជាងមុន)</option>
+          </select>
+        </div>
+
+        <!-- Shadows Mode -->
+        <div class="sm:col-span-2">
+          <label for="shadowsMode" class="mb-1.5 block text-xs font-medium text-slate-300">
+            Shadows Mode (របៀបស្រមោល)
+          </label>
+          <select
+            id="shadowsMode"
+            class="touch-btn w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
+          >
+            <option value="keep" selected>keep — រក្សាស្រមោលដើម</option>
+            <option value="soft">soft — ស្រមោលទន់ (Soft Shadows)</option>
+            <option value="hard">hard — ស្រមោលច្បាស់ (Hard Shadows)</option>
+            <option value="disable">disable — បិទស្រមោល (Disable Shadows)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Shader Remap JSON -->
+      <div class="mt-3">
+        <div class="mb-1.5 flex items-center justify-between">
+          <label for="shaderRemapInput" class="text-xs font-medium text-slate-300">
+            Shader Remap (JSON / Rules)
+          </label>
+          <button
+            id="btnSampleRemap"
+            type="button"
+            class="text-[11px] font-medium text-blue-400 hover:text-blue-300"
+          >
+            ដាក់គំរូ JSON
+          </button>
+        </div>
+        <textarea
+          id="shaderRemapInput"
+          rows="3"
+          spellcheck="false"
+          class="mono w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs leading-relaxed text-slate-100 focus:border-blue-500 focus:outline-none"
+          placeholder='{"Standard": "Universal Render Pipeline/Lit"}'
+        >{}</textarea>
+        <div id="jsonValidationMsg" class="mt-1 text-[11px] text-emerald-400">
+          JSON ត្រឹមត្រូវ
+        </div>
+      </div>
+
+      <!-- Live Settings Preview -->
+      <div class="mt-3.5 rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+        <div class="mb-1.5 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            មើលការកំណត់ជាមុន (config.json)
+          </span>
+          <span class="text-[11px] text-slate-500">រៀបចំសម្រាប់ Bundle</span>
+        </div>
+        <pre id="settingsPreview" class="mono overflow-x-auto text-[11px] leading-relaxed text-blue-200"></pre>
+      </div>
+
+      <!-- Local ZIP Export Button -->
+      <button
+        id="btnExportLocalZip"
+        type="button"
+        class="touch-btn mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600 px-4 py-3.5 text-sm font-semibold text-white shadow-md shadow-emerald-950/70 hover:bg-emerald-500"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>ទាញយកកញ្ចប់ .zip ក្នុងម៉ាស៊ីន (Bundle + Config)</span>
+      </button>
+
+      <!-- Status / Message Banner (No alert()) -->
+      <div id="statusBanner" role="status" class="mt-3 hidden rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // State for the currently selected file and computed metadata
+      const state = {
+        file: null,
+        headerType: "NONE",
+        headerDetail: "—",
+        sha256: null,
+        repoInfo: null,
+      };
+
+      // DOM References
+      const els = {
+        repoBadge: document.getElementById("repoBadge"),
+        branchLabel: document.getElementById("branchLabel"),
+        uploadUrlPreview: document.getElementById("uploadUrlPreview"),
+        autoDetectHint: document.getElementById("autoDetectHint"),
+        btnOpenUpload: document.getElementById("btnOpenUpload"),
+        btnOpenOutput: document.getElementById("btnOpenOutput"),
+        btnOpenActions: document.getElementById("btnOpenActions"),
+        bundleInput: document.getElementById("bundleInput"),
+        btnClearFile: document.getElementById("btnClearFile"),
+        fileInfoBox: document.getElementById("fileInfoBox"),
+        metaName: document.getElementById("metaName"),
+        metaHeaderBadge: document.getElementById("metaHeaderBadge"),
+        metaSize: document.getElementById("metaSize"),
+        metaHeaderDetail: document.getElementById("metaHeaderDetail"),
+        metaSha256: document.getElementById("metaSha256"),
+        btnCopySha: document.getElementById("btnCopySha"),
+        targetPlatform: document.getElementById("targetPlatform"),
+        astcBlockSize: document.getElementById("astcBlockSize"),
+        shadowsMode: document.getElementById("shadowsMode"),
+        shaderRemapInput: document.getElementById("shaderRemapInput"),
+        btnSampleRemap: document.getElementById("btnSampleRemap"),
+        jsonValidationMsg: document.getElementById("jsonValidationMsg"),
+        settingsPreview: document.getElementById("settingsPreview"),
+        btnExportLocalZip: document.getElementById("btnExportLocalZip"),
+        statusBanner: document.getElementById("statusBanner"),
+      };
+
+      /**
+       * Show a non-blocking status message banner inside the UI instead of alert().
+       */
+      function showBanner(message, tone = "info") {
+        els.statusBanner.classList.remove(
+          "hidden",
+          "border-blue-500/30",
+          "bg-blue-950/60",
+          "text-blue-200",
+          "border-emerald-500/30",
+          "bg-emerald-950/60",
+          "text-emerald-200",
+          "border-amber-500/30",
+          "bg-amber-950/60",
+          "text-amber-200",
+          "border-rose-500/30",
+          "bg-rose-950/60",
+          "text-rose-200"
+        );
+
+        const styles = {
+          info: ["border-blue-500/30", "bg-blue-950/60", "text-blue-200"],
+          success: ["border-emerald-500/30", "bg-emerald-950/60", "text-emerald-200"],
+          warn: ["border-amber-500/30", "bg-amber-950/60", "text-amber-200"],
+          error: ["border-rose-500/30", "bg-rose-950/60", "text-rose-200"],
+        };
+        const chosen = styles[tone] || styles.info;
+        els.statusBanner.classList.add(...chosen);
+        els.statusBanner.textContent = message;
+      }
+
+      /**
+       * Auto-detect GitHub owner, repo, and branch when hosted on *.github.io.
+       * Falls back safely to https://github.com when not on GitHub Pages.
+       */
+      function resolveGitHubTargets() {
+        const hostname = (window.location.hostname || "").toLowerCase();
+        const pathname = window.location.pathname || "/";
+        const branch = "main";
+
+        if (hostname.endsWith(".github.io")) {
+          const owner = hostname.slice(0, -".github.io".length);
+          const segments = pathname.split("/").filter(Boolean);
+          const repo = segments.length > 0 ? segments[0] : "";
+
+          if (owner && repo) {
+            const base = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+            return {
+              detected: true,
+              owner,
+              repo,
+              branch,
+              uploadUrl: `${base}/upload/${branch}/temp_in`,
+              outputUrl: `${base}/tree/${branch}/temp_out`,
+              actionsUrl: `${base}/actions`,
+            };
+          }
+        }
+
+        return {
+          detected: false,
+          owner: null,
+          repo: null,
+          branch,
+          uploadUrl: "https://github.com",
+          outputUrl: "https://github.com",
+          actionsUrl: "https://github.com",
+        };
+      }
+
+      /**
+       * Initialize GitHub navigation buttons and badges.
+       */
+      function initGitHubNavigation() {
+        const info = resolveGitHubTargets();
+        state.repoInfo = info;
+
+        els.branchLabel.textContent = `branch: ${info.branch}`;
+        els.uploadUrlPreview.textContent = info.uploadUrl;
+
+        if (info.detected) {
+          els.repoBadge.textContent = `${info.owner}/${info.repo}`;
+          els.autoDetectHint.innerHTML =
+            `បានរកឃើញ Repository ស្វ័យប្រវត្តិ៖ <span class="mono text-blue-300">${escapeHtml(info.owner)}/${escapeHtml(info.repo)}</span> (` +
+            `<span class="mono text-slate-300">${escapeHtml(info.branch)}</span>)។ ចុចប៊ូតុងខាងលើដើម្បីបើកទំព័រ GitHub ផ្ទាល់។`;
+        } else {
+          els.repoBadge.textContent = "github.com (fallback)";
+          els.autoDetectHint.innerHTML =
+            `មិនមែនជា URL <span class="mono">*.github.io</span> ទេ — ប៊ូតុងនឹងបើកទៅ <span class="mono text-blue-300">https://github.com</span>។ ` +
+            `ពេលដាក់លើ GitHub Pages វានឹងបើកទៅ <span class="mono">temp_in</span>, <span class="mono">temp_out</span>, និង <span class="mono">actions</span> ស្វ័យប្រវត្តិ។`;
+        }
+
+        els.btnOpenUpload.addEventListener("click", () => {
+          window.open(info.uploadUrl, "_blank", "noopener,noreferrer");
+        });
+
+        els.btnOpenOutput.addEventListener("click", () => {
+          window.open(info.outputUrl, "_blank", "noopener,noreferrer");
+        });
+
+        els.btnOpenActions.addEventListener("click", () => {
+          window.open(info.actionsUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      /**
+       * Escape text for safe HTML injection.
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /**
+       * Format byte sizes cleanly for mobile screens.
+       */
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+        if (bytes === 0) return "0 B";
+        const units = ["B", "KB", "MB", "GB"];
+        const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+        const val = bytes / Math.pow(1024, idx);
+        return `${val >= 100 || idx === 0 ? val.toFixed(0) : val.toFixed(2)} ${units[idx]}`;
+      }
+
+      /**
+       * Detect binary header signature for Unity bundles and ZIP archives.
+       */
+      function detectBinaryHeader(arrayBuffer, fileName) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const ascii = (start, len) => {
+          let out = "";
+          for (let i = start; i < Math.min(bytes.length, start + len); i++) {
+            const c = bytes[i];
+            out += c >= 32 && c <= 126 ? String.fromCharCode(c) : ".";
+          }
+          return out;
+        };
+
+        // ZIP magic bytes: PK\x03\x04, PK\x05\x06, or PK\x07\x08
+        if (
+          bytes.length >= 4 &&
+          bytes[0] === 0x50 &&
+          bytes[1] === 0x4b &&
+          ((bytes[2] === 0x03 && bytes[3] === 0x04) ||
+            (bytes[2] === 0x05 && bytes[3] === 0x06) ||
+            (bytes[2] === 0x07 && bytes[3] === 0x08))
+        ) {
+          return {
+            type: "ZIP",
+            detail: "ZIP Archive (PK..)",
+            badgeClass: "border-amber-500/30 bg-amber-500/15 text-amber-300",
+          };
+        }
+
+        // UnityFS (serialized/LZ4/LZMA bundle)
+        const sig7 = ascii(0, 7);
+        if (sig7 === "UnityFS") {
+          const version = bytes.length > 8 ? bytes[8] : "?";
+          return {
+            type: "UnityFS",
+            detail: `UnityFS v${version} (${ascii(0, 16)})`,
+            badgeClass: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
+          };
+        }
+
+        // UnityRaw
+        const sig8 = ascii(0, 8);
+        if (sig8 === "UnityRaw") {
+          return {
+            type: "UnityRaw",
+            detail: `UnityRaw (${ascii(0, 16)})`,
+            badgeClass: "border-blue-500/30 bg-blue-500/15 text-blue-300",
+          };
+        }
+
+        // UnityWeb
+        if (sig8 === "UnityWeb") {
+          return {
+            type: "UnityWeb",
+            detail: `UnityWeb (${ascii(0, 16)})`,
+            badgeClass: "border-purple-500/30 bg-purple-500/15 text-purple-300",
+          };
+        }
+
+        const ext = (fileName || "").toLowerCase().endsWith(".zip")
+          ? "ZIP (Signature Mismatch)"
+          : "Unknown / Raw";
+
+        return {
+          type: "BINARY",
+          detail: `${ext} [${ascii(0, 8)}]`,
+          badgeClass: "border-slate-600 bg-slate-800 text-slate-300",
+        };
+      }
+
+      /**
+       * Compute SHA-256 hex digest using Web Crypto API with a pure-JS fallback if unavailable.
+       */
+      async function computeSha256Hex(arrayBuffer) {
+        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+          const digest = await window.crypto.subtle.digest("SHA-256", arrayBuffer);
+          return Array.from(new Uint8Array(digest))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+        return sha256Fallback(new Uint8Array(arrayBuffer));
+      }
+
+      /**
+       * Pure JavaScript SHA-256 fallback for non-secure contexts where SubtleCrypto is restricted.
+       */
+      function sha256Fallback(bytes) {
+        const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = "";
+
+        const words = [];
+        const l = bytes.length;
+        const bitLength = l * 8;
+
+        const hash = [];
+        const primeCounter = [];
+        const isComposite = {};
+        for (let candidate = 2; primeCounter.length < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) {
+              isComposite[i] = candidate;
+            }
+            hash[primeCounter.length] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            primeCounter.push((mathPow(candidate, 1 / 3) * maxWord) | 0);
+          }
+        }
+
+        // Append padding
+        const padded = new Uint8Array((((l + 8) >> 6) + 1) << 6);
+        padded.set(bytes);
+        padded[l] = 0x80;
+        const view = new DataView(padded.buffer);
+        view.setUint32(padded.length - 4, bitLength >>> 0, false);
+
+        for (let offset = 0; offset < padded.length; offset += 64) {
+          const w = words;
+          for (let i = 0; i < 16; i++) {
+            w[i] = view.getUint32(offset + i * 4, false);
+          }
+          for (let i = 16; i < 64; i++) {
+            const w15 = w[i - 15];
+            const w2 = w[i - 2];
+            const s0 = rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3);
+            const s1 = rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+          }
+
+          let a = hash[0], b = hash[1], c = hash[2], d = hash[3];
+          let e = hash[4], f = hash[5], g = hash[6], h = hash[7];
+
+          for (let i = 0; i < 64; i++) {
+            const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const temp1 = (h + S1 + ch + primeCounter[i] + w[i]) | 0;
+            const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) | 0;
+
+            h = g; g = f; f = e; e = (d + temp1) | 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+          }
+
+          hash[0] = (hash[0] + a) | 0;
+          hash[1] = (hash[1] + b) | 0;
+          hash[2] = (hash[2] + c) | 0;
+          hash[3] = (hash[3] + d) | 0;
+          hash[4] = (hash[4] + e) | 0;
+          hash[5] = (hash[5] + f) | 0;
+          hash[6] = (hash[6] + g) | 0;
+          hash[7] = (hash[7] + h) | 0;
+        }
+
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const bVal = (hash[i] >> (j * 8)) & 255;
+            result += (bVal < 16 ? "0" : "") + bVal.toString(16);
+          }
+        }
+        return result;
+      }
+
+      /**
+       * Handle file selection from iPhone Files / picker.
+       */
+      async function handleFileSelected(file) {
+        if (!file) return;
+
+        try {
+          state.file = file;
+          state.sha256 = null;
+          els.fileInfoBox.classList.remove("hidden");
+          els.metaName.textContent = file.name;
+          els.metaSize.textContent = formatBytes(file.size);
+          els.metaSha256.textContent = "កំពុងគណនា SHA-256...";
+          els.metaHeaderBadge.textContent = "CHECKING";
+          els.metaHeaderDetail.textContent = "កំពុងអាន Header...";
+
+          // Read header slice (first 64 bytes) and full buffer for accurate SHA-256
+          const headerSlice = await file.slice(0, 64).arrayBuffer();
+          const detected = detectBinaryHeader(headerSlice, file.name);
+          state.headerType = detected.type;
+          state.headerDetail = detected.detail;
+
+          els.metaHeaderBadge.textContent = detected.type;
+          els.metaHeaderBadge.className =
+            `shrink-0 rounded-md border px-2 py-1 text-[11px] font-semibold ${detected.badgeClass}`;
+          els.metaHeaderDetail.textContent = detected.detail;
+
+          const fullBuffer = await file.arrayBuffer();
+          const hex = await computeSha256Hex(fullBuffer);
+          state.sha256 = hex;
+          els.metaSha256.textContent = hex;
+
+          updateSettingsPreview();
+          showBanner(`បានពិនិត្យឯកសារ "${file.name}" (${detected.type}) រួចរាល់។`, "success");
+        } catch (err) {
+          showBanner(`មានបញ្ហាក្នុងការអានឯកសារ៖ ${err && err.message ? err.message : "Unknown error"}`, "error");
+        }
+      }
+
+      /**
+       * Reset selected file state.
+       */
+      function clearSelectedFile() {
+        state.file = null;
+        state.headerType = "NONE";
+        state.headerDetail = "—";
+        state.sha256 = null;
+        els.bundleInput.value = "";
+        els.fileInfoBox.classList.add("hidden");
+        els.metaSha256.textContent = "—";
+        updateSettingsPreview();
+      }
+
+      /**
+       * Parse and validate Shader Remap JSON input.
+       */
+      function parseShaderRemap() {
+        const raw = (els.shaderRemapInput.value || "").trim();
+        if (!raw) {
+          els.jsonValidationMsg.textContent = "JSON ទទេ — នឹងប្រើ {}";
+          els.jsonValidationMsg.className = "mt-1 text-[11px] text-slate-400";
+          return { valid: true, value: {} };
+        }
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+            els.jsonValidationMsg.textContent = "គួរប្រើ JSON Object (ឧទាហរណ៍ {\"Standard\": \"URP/Lit\"})";
+            els.jsonValidationMsg.className = "mt-1 text-[11px] text-amber-400";
+            return { valid: false, value: raw };
+          }
+          els.jsonValidationMsg.textContent = "JSON ត្រឹមត្រូវ";
+          els.jsonValidationMsg.className = "mt-1 text-[11px] text-emerald-400";
+          return { valid: true, value: parsed };
+        } catch (err) {
+          els.jsonValidationMsg.textContent = `ទម្រង់ JSON មិនត្រឹមត្រូវ៖ ${err.message}`;
+          els.jsonValidationMsg.className = "mt-1 text-[11px] text-rose-400";
+          return { valid: false, value: raw };
+        }
+      }
+
+      /**
+       * Build current conversion settings object for preview and ZIP packaging.
+       */
+      function buildConversionConfig() {
+        const remap = parseShaderRemap();
+        return {
+          target_platform: els.targetPlatform.value || "iOS",
+          astc_block_size: els.astcBlockSize.value || "6x6",
+          shadows_mode: els.shadowsMode.value || "keep",
+          shader_remap: remap.value,
+          source_file: state.file
+            ? {
+                name: state.file.name,
+                size_bytes: state.file.size,
+                header_type: state.headerType,
+                sha256: state.sha256,
+              }
+            : null,
+        };
+      }
+
+      /**
+       * Refresh live JSON preview box.
+       */
+      function updateSettingsPreview() {
+        const cfg = buildConversionConfig();
+        els.settingsPreview.textContent = JSON.stringify(cfg, null, 2);
+      }
+
+      /**
+       * Build a minimal valid uncompressed ZIP archive fallback when JSZip is unavailable.
+       */
+      function createStoredZipFallback(entries) {
+        const encoder = new TextEncoder();
+        const crcTable = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          }
+          crcTable[n] = c >>> 0;
+        }
+        const crc32 = (u8) => {
+          let crc = 0xffffffff;
+          for (let i = 0; i < u8.length; i++) {
+            crc = crcTable[(crc ^ u8[i]) & 0xff] ^ (crc >>> 8);
+          }
+          return (crc ^ 0xffffffff) >>> 0;
+        };
+
+        const localChunks = [];
+        const centralChunks = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = encoder.encode(entry.name);
+          const dataBytes = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+          const sum = crc32(dataBytes);
+
+          // Local file header (30 bytes + name)
+          const localHeader = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(localHeader.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true); // STORE (no compression)
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, sum, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          localHeader.set(nameBytes, 30);
+
+          localChunks.push(localHeader, dataBytes);
+
+          // Central directory header (46 bytes + name)
+          const cdHeader = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cdHeader.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, sum, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          cdHeader.set(nameBytes, 46);
+
+          centralChunks.push(cdHeader);
+          offset += localHeader.length + dataBytes.length;
+        }
+
+        const centralSize = centralChunks.reduce((acc, c) => acc + c.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localChunks, ...centralChunks, eocd], { type: "application/zip" });
+      }
+
+      /**
+       * Export a local .zip archive containing the selected bundle (if any) and conversion_config.json.
+       */
+      async function exportLocalZip() {
+        try {
+          const remapCheck = parseShaderRemap();
+          if (!remapCheck.valid) {
+            showBanner("សូមកែទម្រង់ Shader Remap JSON ឱ្យត្រឹមត្រូវជាមុនសិន។", "warn");
+            return;
+          }
+
+          const config = buildConversionConfig();
+          const configJsonText = JSON.stringify(config, null, 2);
+          const baseName = state.file
+            ? state.file.name.replace(/\.[^/.]+$/, "") || "bundle"
+            : "unity3d_settings";
+          const zipFilename = `${baseName}_package.zip`;
+
+          let blob;
+          if (typeof window.JSZip === "function") {
+            const zip = new window.JSZip();
+            zip.file("conversion_config.json", configJsonText);
+            if (state.file) {
+              const fileBuf = await state.file.arrayBuffer();
+              zip.file(state.file.name, fileBuf);
+            }
+            blob = await zip.generateAsync({ type: "blob" });
+          } else {
+            const entries = [
+              {
+                name: "conversion_config.json",
+                data: new TextEncoder().encode(configJsonText),
+              },
+            ];
+            if (state.file) {
+              const fileBuf = await state.file.arrayBuffer();
+              entries.push({
+                name: state.file.name,
+                data: new Uint8Array(fileBuf),
+              });
+            }
+            blob = createStoredZipFallback(entries);
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = zipFilename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+          showBanner(
+            `បានបង្កើត និងទាញយក "${zipFilename}" រួចរាល់។ អ្នកអាចផ្ទុកវាទៅ GitHub temp_in បានភ្លាមៗ។`,
+            "success"
+          );
+        } catch (err) {
+          showBanner(`មិនអាចបង្កើត .zip បានទេ៖ ${err && err.message ? err.message : "Error"}`, "error");
+        }
+      }
+
+      /**
+       * Copy SHA-256 checksum to clipboard with Safari-safe fallback.
+       */
+      function copySha256() {
+        if (!state.sha256) {
+          showBanner("មិនទាន់មាន SHA-256 ដើម្បីចម្លងនៅឡើយទេ។", "warn");
+          return;
+        }
+
+        const text = state.sha256;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showBanner("បានចម្លង SHA-256 Checksum រួចរាល់។", "success"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showBanner("បានចម្លង SHA-256 Checksum រួចរាល់។", "success");
+        } catch (_) {
+          showBanner("មិនអាចចម្លងដោយស្វ័យប្រវត្តិបានលើម៉ាស៊ីននេះ។", "warn");
+        }
+      }
+
+      // Wire up event listeners
+      initGitHubNavigation();
+      updateSettingsPreview();
+
+      els.bundleInput.addEventListener("change", (ev) => {
+        const picked = ev.target.files && ev.target.files[0];
+        if (picked) {
+          handleFileSelected(picked);
+        }
+      });
+
+      els.btnClearFile.addEventListener("click", () => {
+        clearSelectedFile();
+        showBanner("បានសម្អាតឯកសារដែលបានជ្រើសរើស។", "info");
+      });
+
+      els.btnCopySha.addEventListener("click", copySha256);
+
+      [els.targetPlatform, els.astcBlockSize, els.shadowsMode, els.shaderRemapInput].forEach((el) => {
+        el.addEventListener("input", updateSettingsPreview);
+        el.addEventListener("change", updateSettingsPreview);
+      });
+
+      els.btnSampleRemap.addEventListener("click", () => {
+        els.shaderRemapInput.value = JSON.stringify(
+          {
+            "Standard": "Universal Render Pipeline/Lit",
+            "Mobile/Diffuse": "Universal Render Pipeline/Simple Lit",
+          },
+          null,
+          2
+        );
+        updateSettingsPreview();
+      });
+
+      els.btnExportLocalZip.addEventListener("click", exportLocalZip);
+    })();
+  </script>
+</body>
+</html>
