@@ -1,0 +1,57 @@
+name: Unity3D Convert Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_path:
+        description: "Path to uploaded file in repo (e.g. temp_in/bundle.unity3d)"
+        required: true
+      target_platform:
+        description: "Target Platform"
+        default: "iOS"
+      shadows:
+        description: "Shadows Mode"
+        default: "keep"
+      shader_remap:
+        description: "Shader Remap JSON"
+        default: "{}"
+      astc_block_size:
+        description: "ASTC Block Size (6x6 or 8x8)"
+        default: "6x6"
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install UnityPy==1.25.4 astc-encoder-py==0.1.12 texture2ddecoder==1.0.6 etcpak==0.9.15 lz4 pillow
+
+      - name: Run Converter Script
+        env:
+          INPUT_PATH: ${{ github.event.inputs.input_path }}
+          TARGET_PLATFORM: ${{ github.event.inputs.target_platform }}
+          SHADOWS_MODE: ${{ github.event.inputs.shadows }}
+          SHADER_REMAP: ${{ github.event.inputs.shader_remap }}
+          ASTC_BLOCK_SIZE: ${{ github.event.inputs.astc_block_size }}
+        run: python scripts/convert_worker.py
+
+      - name: Commit Output ZIP and Clean Temp Input
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm -rf --ignore-unmatch "${{ github.event.inputs.input_path }}" || true
+          git add -f temp_out/
+          git commit -m "Convert output for ${{ github.event.inputs.input_path }}" || exit 0
+          git push
